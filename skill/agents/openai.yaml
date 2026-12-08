@@ -1,0 +1,4 @@
+interface:
+  display_name: "Steer"
+  short_description: "Learn how this user works from past Claude Code and Codex sessions"
+  default_prompt: "Use $steer to ingest new sessions and lint the steering wiki."

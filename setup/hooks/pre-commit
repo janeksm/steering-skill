@@ -1,0 +1,28 @@
+#!/bin/sh
+# Stops a commit that would publish a name, host or secret, a private wiki file, or a page
+# over its line budget. Installed by setup/sync.sh (git core.hooksPath). Scans the staged
+# content, not the working copy.
+set -eu
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+py=python; command -v python >/dev/null 2>&1 || py=python3
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -n "$staged" ] || exit 0
+if echo "$staged" | grep -qE '(^|/)\.state\.json$'; then
+  echo "pre-commit: .state.json is machine state; keep it out of git"; exit 1
+fi
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+snap=$tmp/snap   # the staged tree: what the commit will hold, not the working copy
+git checkout-index -a --prefix="$snap/"
+files=$(echo "$staged" | grep -v -x -e skill/steer.py -e skill/test_steer.py || true)   # redaction patterns and fake fixtures
+if [ -n "$files" ]; then
+  # shellcheck disable=SC2086  # repo paths have no spaces
+  (cd "$snap" && $py -I skill/steer.py scan $files) || {
+    echo "pre-commit: paraphrase the lines above; personal detail belongs in your private data folder"; exit 1; }
+fi
+(cd "$snap" && $py -I skill/steer.py --wiki wiki --summary wiki/rules/steering.md size >/dev/null) || {
+  echo "pre-commit: staged pages over budget, run: $py -I skill/steer.py --wiki wiki --summary wiki/rules/steering.md size"; exit 1; }
+if echo "$staged" | grep -q '^skill/.*\.py$'; then
+  (cd "$snap/skill" && $py -I test_steer.py >/dev/null 2>&1) || { echo "pre-commit: skill tests fail on the staged code"; exit 1; }
+fi
