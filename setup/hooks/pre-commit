@@ -23,6 +23,9 @@ if [ -n "$files" ]; then
 fi
 (cd "$snap" && $py -I skill/steer.py --wiki wiki --summary wiki/rules/steering.md size >/dev/null) || {
   echo "pre-commit: staged pages over budget, run: $py -I skill/steer.py --wiki wiki --summary wiki/rules/steering.md size"; exit 1; }
+if echo "$staged" | grep -q '^setup/'; then
+  (cd "$snap" && sh setup/test-sync.sh >/dev/null 2>&1) || { echo "pre-commit: sync tests fail on the staged code, run: sh setup/test-sync.sh"; exit 1; }
+fi
 if echo "$staged" | grep -q '^skill/.*\.py$'; then
   (cd "$snap/skill" && $py -I test_steer.py >/dev/null 2>&1) || { echo "pre-commit: skill tests fail on the staged code"; exit 1; }
 fi

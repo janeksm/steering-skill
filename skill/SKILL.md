@@ -8,7 +8,7 @@ description: Maintains the steering wiki in ~/.claude/steering/, which teaches C
 ```text
 raw sources (read only)            wiki (this skill is the only writer)   always loaded
 ~/.claude/projects/*/*.jsonl  -->  ~/.claude/steering/index.md        --> ~/.claude/rules/steering.md
-~/.codex/sessions/, archived_      log.md, patterns/<page>.md             ~/.codex/AGENTS.md (steer block)
+~/.codex/sessions/, archived_      log.md, patterns/<page>.md             ~/.codex/AGENTS.md (steer, profile blocks)
 Claude project memory/*.md         rules/steering.md (the source)         (8 rules + trigger table)
 ~/.claude/usage-data/ (/insights)
 ```
@@ -67,7 +67,8 @@ and the page named in the proposal.
 3. Memories that sound global ("always", "never", "every"): propose moving them onto pages;
    after go, add the rule to the page and delete the memory file and its MEMORY.md line.
 4. Lint: contradictions between `~/.claude/CLAUDE.md`, `~/.claude/rules/*.md`, the output
-   style, memories and `~/.codex/AGENTS.md` outside its steer block; a page whose pattern keeps appearing needs new wording, not more emphasis; a
+   style, memories and `~/.codex/AGENTS.md` outside its steer and profile blocks (the profile block is a copy of
+   `CLAUDE.md` and the output style; `sync.sh --check` says when it is stale); a page whose pattern keeps appearing needs new wording, not more emphasis; a
    page never read while its pattern appears needs a better trigger; `size`; new
    `insights` reports go to pages.
 5. Report only: counts, the `activity` table, one line per proposed change, then the

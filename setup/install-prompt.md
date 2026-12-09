@@ -15,7 +15,9 @@ setup/sync.sh first. Ask me where the repo is cloned if you cannot find it.
    - the Python command that runs (`python3 --version`, or `python --version` on
      Windows, where `python3` can be a Store stub);
    - whether `~/.claude/steering` exists, and whether it is a link or a plain folder;
-   - whether `~/.codex/AGENTS.md` exists and already has a steer block.
+   - whether `~/.codex/AGENTS.md` exists and already has a steer or profile block;
+   - whether `~/.claude/CLAUDE.md` exists and which output style `~/.claude/settings.json` sets.
+     sync.sh copies both into Codex; name that in the plan, with `--no-profile` to skip it.
 2. Ask me one question: where my data folder (my own wiki, kept private) is, or whether
    to create one with `--init <dir>` from the starter pages. Recommend a sibling folder
    `steering-skill-data` next to the repo.

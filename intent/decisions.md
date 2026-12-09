@@ -15,5 +15,9 @@ Choices that the code does not show, with the reason.
   theirs in the cloud. Cloud sessions can read the data repo through a GitHub connector.
 - **Codex: composer turns only.** Subagent, safety-review and `codex exec` sessions are
   automated. Compressed archived logs need zstd, which is not in the Python standard library.
+- **Codex gets the Claude Code profile.** Codex has no `CLAUDE.md` and no output styles.
+  `sync.sh` writes `~/.claude/CLAUDE.md` and the active output style into a marked block in
+  `~/.codex/AGENTS.md`, word for word, so one edit plus a sync reaches both tools. A hand-made
+  copy goes stale. `--no-profile` turns it off.
 - **Budgets by line count** (rules 60, index 30, page 45). Short pages get read; long
   ones get skimmed. `steer.py size` and the pre-commit hook enforce them.
