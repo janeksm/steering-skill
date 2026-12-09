@@ -88,4 +88,9 @@ mv "$t/away.git" "$t/remote.git"
 pub "flush" | grep -q "pushed" || fail "9 flush"
 [ "$(remote_log | head -1)" = "docs(wiki): evidence: rule six" ] || fail "9 stuck commit pushed"
 
+# 10. git cannot read the repo (another user, broken .git): an error, never "nothing to publish"
+mkdir -p "$t/bad/.git"   # a .git that git cannot read, like a repo owned by another user
+out=$(sh "$here/publish.sh" --data "$t/bad" "x" log.md 2>&1) && fail "10 exit 0 on an unreadable repo"
+echo "$out" | grep -q "nothing to publish" && fail "10 said nothing to publish"
+
 [ "$fails" -eq 0 ] && echo "publish tests OK" || { echo "$fails failed"; exit 1; }

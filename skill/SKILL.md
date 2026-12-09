@@ -22,6 +22,8 @@ Publish: `sh <repo>/setup/publish.sh "<page>: <gist>" <path>...`, paths relative
 data folder (every file this write changed, such as `patterns/<page>.md log.md`). It scans,
 commits only those paths, pulls, pushes, and runs `sync.sh` when `rules/steering.md` changed.
 Report its last line. On a scan, budget or conflict stop, tell the user; do not retry.
+Codex: its sandbox user cannot write `~/.claude` or the data repo and has no network, so run
+the wiki write and `publish.sh` with escalated permissions; the user approves the request.
 
 Helper: `python -I <this skill dir>/steer.py [--wiki DIR] [--summary FILE] [--source claude|codex|all] <cmd>`.
 Use `python3`, or `python` on Windows, where `python3` can be the Store stub. `--summary` defaults to

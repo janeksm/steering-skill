@@ -27,8 +27,10 @@ esac
 [ $# -ge 1 ] || usage 2
 gist=$1; shift
 [ -n "$data" ] || data=$claude/steering
-[ -d "$data/.git" ] || die "$data is not a git repo"
+[ -e "$data/.git" ] || die "$data is not a git repo"
 cd "$data"
+# a sandbox user or a broken .git makes every git call fail; say so instead of "nothing to publish"
+err=$(git status --porcelain 2>&1 >/dev/null) || die "git cannot read $data: $(echo "$err" | head -1)"
 py=python; command -v python >/dev/null 2>&1 || py=python3
 steer() { $py -I "$repo/skill/steer.py" --wiki "$data" "$@"; }
 # never wait for a password prompt: a session would hang
