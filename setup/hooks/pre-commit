@@ -15,7 +15,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 snap=$tmp/snap   # the staged tree: what the commit will hold, not the working copy
 git checkout-index -a --prefix="$snap/"
-files=$(echo "$staged" | grep -v -x -e skill/steer.py -e skill/test_steer.py || true)   # redaction patterns and fake fixtures
+files=$(echo "$staged" | grep -v -x -e skill/steer.py -e skill/test_steer.py -e setup/test-publish.sh || true)   # redaction patterns and fake fixtures
 if [ -n "$files" ]; then
   # shellcheck disable=SC2086  # repo paths have no spaces
   (cd "$snap" && $py -I skill/steer.py scan $files) || {
@@ -25,6 +25,7 @@ fi
   echo "pre-commit: staged pages over budget, run: $py -I skill/steer.py --wiki wiki --summary wiki/rules/steering.md size"; exit 1; }
 if echo "$staged" | grep -q '^setup/'; then
   (cd "$snap" && sh setup/test-sync.sh >/dev/null 2>&1) || { echo "pre-commit: sync tests fail on the staged code, run: sh setup/test-sync.sh"; exit 1; }
+  (cd "$snap" && sh setup/test-publish.sh >/dev/null 2>&1) || { echo "pre-commit: publish tests fail on the staged code, run: sh setup/test-publish.sh"; exit 1; }
 fi
 if echo "$staged" | grep -q '^skill/.*\.py$'; then
   (cd "$snap/skill" && $py -I test_steer.py >/dev/null 2>&1) || { echo "pre-commit: skill tests fail on the staged code"; exit 1; }

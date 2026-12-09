@@ -19,5 +19,10 @@ Choices that the code does not show, with the reason.
   `sync.sh` writes `~/.claude/CLAUDE.md` and the active output style into a marked block in
   `~/.codex/AGENTS.md`, word for word, so one edit plus a sync reaches both tools. A hand-made
   copy goes stale. `--no-profile` turns it off.
+- **Wiki writes are pushed at once.** The gate is before the write: a rule the user states is
+  saved, an inferred one waits for "save", and `/steer` waits for "go". After that, a person
+  adds nothing by approving a commit, and an unpushed wiki goes stale on the other machine.
+  `publish.sh` commits only the paths the write named, so a page another session is still
+  editing stays out. `log.md` uses `merge=union`, because both machines append to it.
 - **Budgets by line count** (rules 60, index 30, page 45). Short pages get read; long
   ones get skimmed. `steer.py size` and the pre-commit hook enforce them.

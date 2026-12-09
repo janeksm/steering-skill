@@ -14,9 +14,14 @@ Claude project memory/*.md         rules/steering.md (the source)         (8 rul
 ```
 
 `~/.claude/steering` (`$CLAUDE_HOME/steering` when set) links to the user's data folder: a private git repo made from the
-starter pages of the steering-skill repo. Commit wiki changes there. The steering-skill
-clone's path is in `repo-path` next to this file. After editing `rules/steering.md`, run
-`sh <repo>/setup/sync.sh` so both tools get the copy (it reuses the folder the link points to).
+starter pages of the steering-skill repo. The steering-skill clone's path is in
+`repo-path` next to this file. After every wiki write, publish it (below): the user wants
+wiki changes committed and pushed without asking.
+
+Publish: `sh <repo>/setup/publish.sh "<page>: <gist>" <path>...`, paths relative to the
+data folder (every file this write changed, such as `patterns/<page>.md log.md`). It scans,
+commits only those paths, pulls, pushes, and runs `sync.sh` when `rules/steering.md` changed.
+Report its last line. On a scan, budget or conflict stop, tell the user; do not retry.
 
 Helper: `python -I <this skill dir>/steer.py [--wiki DIR] [--summary FILE] [--source claude|codex|all] <cmd>`.
 Use `python3`, or `python` on Windows, where `python3` can be the Store stub. `--summary` defaults to
@@ -49,6 +54,7 @@ or tokens. Never paste raw transcript text into a page. Page activity lives in l
 2. Paraphrase the rule, then run `scan` on the page and `size`; fix anything they report.
 3. Apply at once and name the page and rule in one reply line, so the user can undo it
    (steering.md rule 8). Append the log line: `- YYYY-MM-DD add: <page>.md <rule gist>`.
+4. Publish the page, `log.md`, and `index.md` or `rules/steering.md` when you changed them.
 
 ## Reply "save"
 
@@ -74,7 +80,8 @@ and the page named in the proposal.
 5. Report only: counts, the `activity` table, one line per proposed change, then the
    single question "go?".
 6. On go: apply, append one log line (format at the top of log.md; hits per page), run
-   `commit`, delete the scratch output.
+   `commit`, publish every changed file with the gist `ingest: <n> pages`, delete the
+   scratch output.
 
 ## Known limits of steer.py
 

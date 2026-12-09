@@ -41,7 +41,10 @@ session logs (read only)          your wiki (private data repo)         loaded e
    them to pages and proposes changes. Nothing changes without your "go".
 4. **Quick saves:** when you state a rule in plain words, the agent saves it at once with
    `/steer add` and names the page, so you can undo it.
-5. **Budgets:** rules 60 lines, index 30, each page 45. `steer.py size` enforces them;
+5. **Publish:** after every wiki write the agent runs `setup/publish.sh`. It scans the
+   change, commits only the files that write touched, pulls, pushes to your private repo,
+   and reinstalls the rules when they changed. A conflict is aborted and reported.
+6. **Budgets:** rules 60 lines, index 30, each page 45. `steer.py size` enforces them;
    a page over budget is split by trigger.
 
 The design follows the LLM Wiki pattern (raw sources, a wiki the skill owns, a schema):
@@ -123,7 +126,7 @@ sessions changed since the last run.
 - Pages hold paraphrased lessons, not transcript text.
 - Your data folder is yours to keep private. This public repo holds only generic pages,
   and its pre-commit hook runs `steer.py scan` on the staged content of every file except
-  `steer.py` and its tests (which hold the redaction patterns and fake data). The hook
+  `steer.py` and the tests (which hold the redaction patterns and fake data). The hook
   also refuses `.state.json`.
 - Cloud sessions have no `~/.claude` or `~/.codex`. They can read a private data repo
   through a GitHub connector; learning still happens on your machine.
@@ -135,7 +138,7 @@ sessions changed since the last run.
 | `intent/` | `seed.md` (the original idea file), `decisions.md` (how this version differs, and why) |
 | `skill/` | `SKILL.md`, `steer.py`, `test_steer.py`, `agents/openai.yaml` (Codex display) |
 | `wiki/` | starter pages, rules and index, copied by `--init` |
-| `setup/` | `sync.sh`, `test-sync.sh`, `install-prompt.md`, `hooks/pre-commit` |
+| `setup/` | `sync.sh`, `publish.sh`, their tests, `install-prompt.md`, `hooks/pre-commit` |
 
 Tests: `cd skill && python3 -I test_steer.py` (on Windows: `python -I test_steer.py`), and
-`sh setup/test-sync.sh`.
+`sh setup/test-sync.sh` and `sh setup/test-publish.sh`.
